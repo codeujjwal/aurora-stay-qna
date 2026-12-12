@@ -33,7 +33,7 @@ with st.sidebar:
         "k (chunks to retrieve)",
         min_value=1,
         max_value=10,
-        value=2,
+        value=4,  # the value of K used in the evaluation
         help="Number of relevant chunks fetched from the vector store."
     )
 
@@ -54,6 +54,21 @@ with st.sidebar:
         step=64,
         help="Maximum number of tokens in the generated answer."
     )
+
+
+# ---------------------------------------------------------
+# Text display
+# ---------------------------------------------------------
+
+def show_text(text):
+    """
+    Show an answer or a retrieved chunk as Markdown.
+
+    Streamlit reads text between two dollar signs as a formula and would
+    drop the signs from amounts such as "$50 per night, $150 stay cap".
+    The dollar signs are therefore escaped before the text is displayed.
+    """
+    st.markdown(text.replace("$", "\\$"))
 
 
 # ---------------------------------------------------------
@@ -125,18 +140,18 @@ if st.button("Submit", type="primary"):
                 if response_type == "Answer only":
 
                     st.subheader("Answer")
-                    st.write(result["answer"])
+                    show_text(result["answer"])
 
                 # -- Answer + Relevant Chunks -------------------
                 else:
 
                     st.subheader("Answer")
-                    st.write(result["answer"])
+                    show_text(result["answer"])
 
                     st.subheader("Relevant Chunks")
                     for i, chunk in enumerate(result["relevant_chunks"], start=1):
                         with st.expander(f"Chunk {i}"):
-                            st.write(chunk)
+                            show_text(chunk)
 
             else:
                 st.error(
