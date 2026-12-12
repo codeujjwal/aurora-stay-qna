@@ -15,6 +15,10 @@ from rag_utils import retrieve, rag
 EMBED_MODEL = "HarishMaths/Hotel-Policy-Embedding"
 VECTORSTORE_PATH = "faiss_index"
 
+# Number of chunks retrieved when a request does not set k.
+# This is the value of K that was used in the evaluation.
+DEFAULT_K = 4
+
 
 # ---------------------------------------------------------
 # Initialize the Flask application
@@ -83,7 +87,7 @@ def relevant_chunks():
 
     # Extract parameters
     query = data["query"]
-    k = data.get("k", 2)
+    k = data.get("k", DEFAULT_K)
 
     # Retrieve relevant chunks
     chunks = retrieve(
@@ -128,7 +132,7 @@ def answer_with_relevant_chunks():
 
     # Extract parameters
     query = data["query"]
-    k = data.get("k", 2)
+    k = data.get("k", DEFAULT_K)
     model_name = data.get("model_name", "gpt-4o-mini")
     temperature = data.get("temperature", 0.0)
     top_p = data.get("top_p", 1.0)
@@ -185,7 +189,7 @@ def answer():
 
     # Extract parameters
     query = data["query"]
-    k = data.get("k", 2)
+    k = data.get("k", DEFAULT_K)
     model_name = data.get("model_name", "gpt-4o-mini")
     temperature = data.get("temperature", 0.0)
     top_p = data.get("top_p", 1.0)
