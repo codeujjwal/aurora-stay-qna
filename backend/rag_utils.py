@@ -1,9 +1,10 @@
 
 from langchain_openai import ChatOpenAI
+from openai import AuthenticationError
 import os
 
 # Retrieve the top-k relevant chunks from the vector store
-def retrieve(query: str, k: int = 2,vectorstore=None) -> list[str]:
+def retrieve(query: str, k: int = 4,vectorstore=None) -> list[str]:
     results = vectorstore.similarity_search(query, k=k)
 
     # Return each chunk with its content and metadata
@@ -48,7 +49,7 @@ def generate(query, retrieved_chunks,model) -> str:
 # Define the full RAG pipeline combining retrieval and generation
 def rag(
     query: str,
-    k: int = 2,
+    k: int = 4,
     model_name: str = "gpt-4o-mini",
     temperature: float = 0.0,
     top_p: float = 1.0,
@@ -63,6 +64,13 @@ def rag(
         max_tokens=max_tokens,
         openai_api_key=os.getenv('OPENAI_API_KEY'),
         openai_api_base=os.getenv('OPENAI_API_BASE')
+    )
+
+    # The API gateway of the course sometimes rejects a call with a 401 error although the key is valid.
+    # Such a call is repeated (up to 5 attempts) instead of stopping the pipeline.
+    model = model.with_retry(
+        retry_if_exception_type=(AuthenticationError,),
+        stop_after_attempt=5
     )
 
     # Retrieve relevant chunks
